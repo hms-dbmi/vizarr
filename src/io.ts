@@ -201,6 +201,7 @@ export function initLayerStateFromSource(source: SourceData & { id: string }): L
   const selections: number[][] = [];
   const colors: [number, number, number][] = [];
   const contrastLimits: [start: number, end: number][] = [];
+  const contrastLimitsRange: [min: number, max: number][] = [];
   const channelsVisible: boolean[] = [];
 
   const visibleIndices = source.visibilities.flatMap((bool, i) => (bool ? i : []));
@@ -213,7 +214,9 @@ export function initLayerStateFromSource(source: SourceData & { id: string }): L
     selections.push(channelSelection);
     colors.push(utils.hexToRGB(source.colors[index]));
     // TODO: should never be undefined
-    contrastLimits.push(source.contrast_limits[index] ?? [0, 255]);
+    const limits = source.contrast_limits[index] ?? [0, 255];
+    contrastLimits.push(limits);
+    contrastLimitsRange.push(source.contrast_limits_range?.[index] ?? limits);
     channelsVisible.push(true);
   }
 
@@ -222,7 +225,7 @@ export function initLayerStateFromSource(source: SourceData & { id: string }): L
     selections,
     colors,
     contrastLimits,
-    contrastLimitsRange: [...contrastLimits],
+    contrastLimitsRange,
     channelsVisible,
     opacity,
     colormap,

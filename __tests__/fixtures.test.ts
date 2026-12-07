@@ -179,6 +179,22 @@ describe("initLayerStateFromSource", () => {
     `);
   });
 
+  // https://github.com/hms-dbmi/vizarr/issues/287
+  it("uses the omero window min/max as the contrast limits range", async () => {
+    const source = await sourceDataFromFixture("v0.5/idr0047-multiscale");
+    const state = initLayerStateFromSource(source);
+    expect(state.layerProps.contrastLimits).toEqual([
+      [400, 2300],
+      [1400, 3600],
+      [1400, 14000],
+    ]);
+    expect(state.layerProps.contrastLimitsRange).toEqual([
+      [28, 6819],
+      [792, 7593],
+      [336, 14402],
+    ]);
+  });
+
   it("v0.4 idr0054 (27 channels) — caps at MAX_CHANNELS", async () => {
     const source = await sourceDataFromFixture("v0.4/idr0054-multichannel");
     const state = initLayerStateFromSource(source);

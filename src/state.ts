@@ -74,6 +74,7 @@ export type SourceData = {
   colors: string[];
   names: string[];
   contrast_limits: ([min: number, max: number] | undefined)[];
+  contrast_limits_range?: ([min: number, max: number] | undefined)[];
   visibilities: boolean[];
   defaults: {
     selection: number[];
