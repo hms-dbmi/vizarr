@@ -352,6 +352,7 @@ type Meta = {
   names: Array<string>;
   colors: Array<string>;
   contrast_limits: Array<[number, number] | undefined>;
+  contrast_limits_range?: Array<[number, number] | undefined>;
   visibilities: Array<boolean>;
   channel_axis: number | null;
   defaultSelection: Array<number>;
@@ -381,12 +382,18 @@ export function parseOmeroMeta({ rdefs, channels, name }: Ome.Omero, axes: Ome.A
 
   const colors: string[] = [];
   const contrast_limits: [min: number, max: number][] = [];
+  const contrast_limits_range: Array<[min: number, max: number] | undefined> = [];
   const visibilities: boolean[] = [];
   const names: string[] = [];
 
   channels.forEach((c, index) => {
+    const { start, end, min, max } = c.window;
     colors.push(c.color);
-    contrast_limits.push([c.window.start, c.window.end]);
+    contrast_limits.push([start, end]);
+    // The slider range must contain the window, even if min/max are inconsistent with it.
+    contrast_limits_range.push(
+      min === undefined || max === undefined ? undefined : [Math.min(min, start), Math.max(max, end)],
+    );
     visibilities.push(c.active);
     names.push(c.label || `${index}`);
   });
@@ -407,6 +414,7 @@ export function parseOmeroMeta({ rdefs, channels, name }: Ome.Omero, axes: Ome.A
     names,
     colors,
     contrast_limits,
+    contrast_limits_range,
     visibilities,
     channel_axis,
     defaultSelection,
@@ -457,9 +465,43 @@ if (import.meta.vitest) {
         [0, 800],
         [100, 300],
       ]);
+      expect(meta.contrast_limits_range).toEqual([
+        [0, 65535],
+        [0, 65535],
+      ]);
       expect(meta.names).toEqual(["LaminB1", "Dapi"]);
       expect(meta.visibilities).toEqual([true, true]);
       expect(meta.channel_axis).toBe(1);
+    });
+
+    it("widens the contrast limits range to the window, or leaves it unset without min/max", () => {
+      const omero: Ome.Omero = {
+        id: 1,
+        version: "0.1",
+        channels: [
+          {
+            color: "FF0000",
+            active: true,
+            label: "a",
+            coefficient: 1,
+            family: "linear",
+            inverted: false,
+            window: { start: 10, end: 300, min: 20, max: 255 },
+          },
+          {
+            color: "00FF00",
+            active: true,
+            label: "b",
+            coefficient: 1,
+            family: "linear",
+            inverted: false,
+            window: { start: 0, end: 50 },
+          },
+        ],
+        rdefs: { model: "color" },
+      };
+      const meta = parseOmeroMeta(omero, axes);
+      expect(meta.contrast_limits_range).toEqual([[10, 300], undefined]);
     });
 
     it("uses defaultT and defaultZ for selection", () => {

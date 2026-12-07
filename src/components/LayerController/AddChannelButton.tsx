@@ -47,7 +47,11 @@ function AddChannelButton() {
       const { layerProps } = prev;
       const selections = [...layerProps.selections, channelSelection];
       const colors = [...layerProps.colors, hexToRGB(source.colors[channelIndex])];
-      const contrastLimits = [...layerProps.contrastLimitsRange, lim];
+      const contrastLimits = [...layerProps.contrastLimits, lim];
+      const contrastLimitsRange = [
+        ...layerProps.contrastLimitsRange,
+        source.contrast_limits_range?.[channelIndex] ?? lim,
+      ];
       const channelsVisible = [...layerProps.channelsVisible, true];
       return {
         ...prev,
@@ -56,7 +60,7 @@ function AddChannelButton() {
           selections,
           colors,
           contrastLimits,
-          contrastLimitsRange: [...contrastLimits],
+          contrastLimitsRange,
           channelsVisible,
         },
       };
